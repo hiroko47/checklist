@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#4a90e2">
+<title>持ち物チェックリスト</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: #f4f6f8;
+    color: #222;
+    padding: 0 0 80px;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: #4a90e2;
+    color: white;
+    padding: 12px 16px 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  header h1 { margin: 0 0 10px; font-size: 17px; font-weight: 600; }
+  .tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 8px 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 8px 8px 0 0;
+    background: rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.8);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: #f4f6f8;
+    color: #4a90e2;
+  }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    opacity: 0.9;
+    padding: 0 2px 8px;
+    margin-top: -6px;
+  }
+  .progress-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 0;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: white;
+    transition: width 0.3s;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  main { padding: 12px; max-width: 600px; margin: 0 auto; }
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #aaa;
+    font-size: 15px;
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .category {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .category-header {
+    padding: 14px 16px;
+    font-weight: 600;
+    font-size: 15px;
+    background: #fafbfc;
+    border-bottom: 1px solid #eef0f2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .category-header .count { font-size: 12px; color: #888; font-weight: 400; }
+  .category-header .arrow { transition: transform 0.2s; font-size: 12px; color: #aaa; margin-left: 8px; }
+  .category.collapsed .arrow { transform: rotate(-90deg); }
+  .category.collapsed .items { display: none; }
+  .items { padding: 4px 0; }
+  .item {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f4f6f8;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .item:last-child { border-bottom: none; }
+  .item .check {
+    width: 24px; height: 24px;
+    border: 2px solid #cbd3da;
+    border-radius: 6px;
+    margin-right: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .item.checked .check { background: #4a90e2; border-color: #4a90e2; }
+  .item.checked .check::after { content: "✓"; color: white; font-weight: bold; font-size: 16px; }
+  .item .label { font-size: 15px; flex: 1; }
+  .item.checked .label { color: #aaa; text-decoration: line-through; }
+  .footer-actions {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white;
+    padding: 12px 16px;
+    border-top: 1px solid #e5e8eb;
+    display: flex; gap: 8px;
+    justify-content: center;
+  }
+  .footer-actions button {
+    flex: 1;
+    max-width: 200px;
+    padding: 10px 16px;
+    font-size: 14px;
+    border: 1px solid #cbd3da;
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .footer-actions button.primary { background: #4a90e2; color: white; border-color: #4a90e2; }
+</style>
+</head>
+<body>
+<header>
+  <h1>持ち物チェックリスト</h1>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('旅行')">旅行</div>
+    <div class="tab" onclick="switchTab('散歩')">散歩</div>
+    <div class="tab" onclick="switchTab('オフ会')">オフ会</div>
+  </div>
+</header>
+
+<div id="tab-旅行" class="tab-panel active">
+  <div style="background:#4a90e2; padding: 6px 16px 10px;">
+    <div style="font-size:12px;color:rgba(255,255,255,0.9);display:flex;justify-content:space-between;" id="prog-旅行-text"><span></span></div>
+    <div class="progress-bar"><div class="progress-bar-fill" id="prog-旅行-bar" style="width:0%"></div></div>
+  </div>
+  <main id="main-旅行"></main>
+</div>
+
+<div id="tab-散歩" class="tab-panel">
+  <div style="background:#4a90e2; padding: 6px 16px 10px;">
+    <div style="font-size:12px;color:rgba(255,255,255,0.9);display:flex;justify-content:space-between;" id="prog-散歩-text"><span></span></div>
+    <div class="progress-bar"><div class="progress-bar-fill" id="prog-散歩-bar" style="width:0%"></div></div>
+  </div>
+  <main id="main-散歩"></main>
+</div>
+
+<div id="tab-オフ会" class="tab-panel">
+  <div style="background:#4a90e2; padding: 6px 16px 10px;">
+    <div style="font-size:12px;color:rgba(255,255,255,0.9);display:flex;justify-content:space-between;" id="prog-オフ会-text"><span></span></div>
+    <div class="progress-bar"><div class="progress-bar-fill" id="prog-オフ会-bar" style="width:0%"></div></div>
+  </div>
+  <main id="main-オフ会"></main>
+</div>
+
+<div class="footer-actions">
+  <button onclick="resetCurrent()">リセット</button>
+  <button class="primary" onclick="toggleAllCategories()">全て開閉</button>
+</div>
+
+<script>
+const ALL_DATA = {
+  旅行: [
+    { name: "化粧品", items: ["クレンジング","洗顔ネット","洗顔フォーム","美容液","化粧水","乳液","ヘアオイル","化粧下地","アイブロウ","アイブロウブラシ","チーク・チークブラシ","日焼け止め"] },
+    { name: "薬", items: ["整腸剤","鎮痛剤・アレグラ","五苓散（17）","半夏（14）","酔い止め","シップ","舌下","ノルバデックス"] },
+    { name: "服", items: ["靴下","下着","服","部屋着","ルームシューズ","レッグウォーマー"] },
+    { name: "その他", items: ["耳せん","アイマスク","充電機器一式","タブレット端末","歯ブラシ・歯磨き粉","ボディタオル","ハンドタオル","コンタクト","キッチンペーパー","ジップロック","ビニール袋","水筒洗うもの"] },
+    { name: "手持ち荷物", items: ["財布","スマホ","ガイドブック","ハンカチ","本","ボールペン","ふせん","マスキングテープ","ジップロック","ビニール袋","日焼け止め","マスク","エコバッグ","ポータブル充電器","ポシェット","タブレット（任意）","アメ・お菓子"] },
+    { name: "海外の場合", items: ["飛行機チケット","ガイドブック","パスポート"] },
+    { name: "出発前チェック", items: ["ガスを止める","アラームを消す"] },
+  ],
+  散歩: [
+    { name: "散歩の持ち物", items: ["アクションカム","予備スマホ","日傘","帽子","常備薬","ガムと飴","ゼリードリンク","ティッシュ"] },
+  ],
+  オフ会: [
+    { name: "オフ会の持ち物", items: ["名札","パソコン","ノート","ボールペン","軽食","ガムと飴"] },
+  ],
+};
+
+const STORAGE_KEY = "checklist-v2";
+const COLLAPSE_KEY = "checklist-collapse-v2";
+const TAB_KEY = "checklist-tab-v2";
+
+let state = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; } })();
+let collapse = (() => { try { return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}"); } catch { return {}; } })();
+let currentTab = localStorage.getItem(TAB_KEY) || "旅行";
+
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function saveCollapse() { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapse)); }
+
+function itemKey(tab, cat, item) { return `${tab}::${cat}::${item}`; }
+function collapseKey(tab, cat) { return `${tab}::${cat}`; }
+
+function switchTab(name) {
+  currentTab = name;
+  localStorage.setItem(TAB_KEY, name);
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.textContent === name));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+  renderTab(name);
+}
+
+function renderTab(tab) {
+  const data = ALL_DATA[tab];
+  const main = document.getElementById("main-" + tab);
+  const progText = document.getElementById("prog-" + tab + "-text");
+  const progBar = document.getElementById("prog-" + tab + "-bar");
+  main.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    main.innerHTML = `<div class="empty-state"><div class="icon">📝</div>まだリストがありません。<br>これから追加していきましょう！</div>`;
+    progText.innerHTML = "";
+    progBar.style.width = "0%";
+    return;
+  }
+
+  let total = 0, done = 0;
+  data.forEach(cat => {
+    const ck = collapseKey(tab, cat.name);
+    const catDone = cat.items.filter(i => state[itemKey(tab, cat.name, i)]).length;
+    total += cat.items.length;
+    done += catDone;
+    const div = document.createElement("div");
+    div.className = "category" + (collapse[ck] ? " collapsed" : "");
+    div.innerHTML = `
+      <div class="category-header" onclick="toggleCategory('${tab}','${cat.name.replace(/'/g,"\\'")}')">
+        <span>${cat.name}</span>
+        <span><span class="count">${catDone} / ${cat.items.length}</span><span class="arrow">▼</span></span>
+      </div>
+      <div class="items">
+        ${cat.items.map(i => {
+          const k = itemKey(tab, cat.name, i);
+          return `<div class="item ${state[k] ? 'checked' : ''}" onclick="toggleItem('${tab}','${cat.name.replace(/'/g,"\\'")}','${i.replace(/'/g,"\\'")}')">
+            <div class="check"></div><div class="label">${i}</div>
+          </div>`;
+        }).join("")}
+      </div>`;
+    main.appendChild(div);
+  });
+  progText.innerHTML = `<span>${done} / ${total} チェック済み</span>`;
+  progBar.style.width = (total ? (done / total * 100) : 0) + "%";
+}
+
+function toggleItem(tab, cat, item) {
+  const k = itemKey(tab, cat, item);
+  state[k] = !state[k];
+  saveState();
+  renderTab(tab);
+}
+
+function toggleCategory(tab, cat) {
+  const ck = collapseKey(tab, cat);
+  collapse[ck] = !collapse[ck];
+  saveCollapse();
+  renderTab(tab);
+}
+
+function resetCurrent() {
+  if (!confirm(`「${currentTab}」のチェックをリセットしますか？`)) return;
+  const data = ALL_DATA[currentTab];
+  if (data) data.forEach(cat => cat.items.forEach(i => delete state[itemKey(currentTab, cat.name, i)]));
+  saveState();
+  renderTab(currentTab);
+}
+
+function toggleAllCategories() {
+  const data = ALL_DATA[currentTab];
+  if (!data || data.length === 0) return;
+  const anyOpen = data.some(c => !collapse[collapseKey(currentTab, c.name)]);
+  data.forEach(c => { collapse[collapseKey(currentTab, c.name)] = anyOpen; });
+  saveCollapse();
+  renderTab(currentTab);
+}
+
+// Initial render
+["旅行","散歩","オフ会"].forEach(renderTab);
+switchTab(currentTab);
+</script>
+</body>
+</html>
